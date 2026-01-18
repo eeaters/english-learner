@@ -1,0 +1,51 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  data:
+    mongodb:
+      # 生产环境应使用环境变量配置
+      uri: ${MONGODB_URI:mongodb://localhost:27017/english_learner_prod}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# Actuator 生产环境配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: never # 生产环境不显示详细信息
+  health:
+    mongo:
+      enabled: true
+
+# SpringDoc OpenAPI 生产环境配置
+springdoc:
+  api-docs:
+    enabled: false # 生产环境禁用 API 文档
+  swagger-ui:
+    enabled: false # 生产环境禁用 Swagger UI
+
+# CORS 生产环境配置 - 需要设置允许的前端域名
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://your-frontend-domain.com}
+  bootstrap:
+    enabled: false # 生产环境禁用测试账号创建
+
+# 注意：以下配置应通过环境变量设置
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-seconds: ${JWT_ACCESS_TTL:900}
+    refresh-token-seconds: ${JWT_REFRESH_TTL:2592000}
+
+file:
+  storage:
+    base-dir: ${FILE_STORAGE_DIR:/var/lib/english-learner/uploads}

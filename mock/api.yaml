@@ -1,0 +1,1041 @@
+openapi: 3.0.3
+info:
+  title: EnglishNoteBookLLM Mock API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /:
+    get:
+      summary: Mock UI
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              example: |
+                <!doctype html>
+                <html lang="en">
+                <head>
+                  <meta charset="utf-8">
+                  <meta name="viewport" content="width=device-width, initial-scale=1">
+                  <title>EnglishNoteBookLLM Mock</title>
+                </head>
+                <body>
+                  <h1>EnglishNoteBookLLM Mock</h1>
+                  <p>Mock server is running.</p>
+                  <ul>
+                    <li><a href="/api/notebooks/public/featured?limit=1">Featured Notebooks</a></li>
+                    <li><a href="/api/notebooks/public">Public Notebooks</a></li>
+                    <li><a href="/api/notebooks/public/hot">Hot List</a></li>
+                  </ul>
+                  <h2>Sample Credentials</h2>
+                  <ul>
+                    <li>邀请码: ABCD1234</li>
+                    <li>用户名: john_doe</li>
+                    <li>密码: secret123</li>
+                  </ul>
+                </body>
+                </html>
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                status: ok
+  /favicon.ico:
+    get:
+      summary: Favicon
+      responses:
+        "204":
+          description: No Content
+  /api/auth/register:
+    post:
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invitationCode, username, email, password, confirmPassword]
+              properties:
+                invitationCode: { type: string }
+                username: { type: string }
+                email: { type: string }
+                password: { type: string }
+                confirmPassword: { type: string }
+            example:
+              invitationCode: ABCD1234
+              username: john_doe
+              email: john@example.com
+              password: secret123
+              confirmPassword: secret123
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              example:
+                code: 201
+                message: register success
+                data:
+                  accessToken: access-token
+                  refreshToken: refresh-token
+
+  /api/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+            example:
+              username: john_doe
+              password: secret123
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  accessToken: access-token
+                  refreshToken: refresh-token
+
+  /api/auth/me:
+    get:
+      summary: Current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  id: user_1
+                  username: john_doe
+                  email: john@example.com
+                  role: USER
+                  createdAt: "2025-01-01T00:00:00Z"
+                  lastLoginAt: "2025-01-02T00:00:00Z"
+
+  /api/auth/forgot-password:
+    post:
+      summary: Forgot password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string }
+            example:
+              email: john@example.com
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data: null
+
+  /api/auth/refresh:
+    post:
+      summary: Refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+            example:
+              refreshToken: refresh-token
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  accessToken: access-token
+                  refreshToken: refresh-token
+
+  /api/invitations/validate:
+    post:
+      summary: Validate invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+            example:
+              code: ABCD1234
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  valid: true
+                  code: ABCD1234
+                  maxUses: 10
+                  usedCount: 1
+
+  /api/invitations:
+    post:
+      summary: Create invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [maxUses, validDays]
+              properties:
+                maxUses: { type: integer }
+                validDays: { type: integer }
+            example:
+              maxUses: 10
+              validDays: 7
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              example:
+                code: 201
+                message: created
+                data:
+                  id: invite_1
+                  code: ABCD1234
+                  maxUses: 10
+                  usedCount: 0
+                  expiresAt: "2025-01-10T00:00:00Z"
+                  createdAt: "2025-01-01T00:00:00Z"
+    get:
+      summary: List invitations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  - id: invite_1
+                    code: ABCD1234
+                    maxUses: 10
+                    usedCount: 1
+                    expiresAt: "2025-01-10T00:00:00Z"
+                    createdAt: "2025-01-01T00:00:00Z"
+
+  /api/invitations/{id}:
+    delete:
+      summary: Delete invitation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: null }
+
+  /api/notebooks:
+    get:
+      summary: List my notebooks
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: size
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: keyword
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
+        - name: sortBy
+          in: query
+          schema: { type: string, default: createdAt }
+        - name: sortOrder
+          in: query
+          schema: { type: string, default: desc }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  total: 1
+                  page: 1
+                  size: 10
+                  items:
+                    - id: nb_1
+                      title: Reading Notes
+                      description: Sample
+                      owner: john_doe
+                      isPublic: false
+                      filePath: /uploads/john_doe/file.pdf
+                      originalFilename: file.pdf
+                      tags: [Reading]
+                      createdAt: "2025-01-01T00:00:00Z"
+                      updatedAt: "2025-01-01T00:00:00Z"
+                      fileExists: true
+                      analyzed: true
+    post:
+      summary: Create notebook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                tags: { type: array, items: { type: string } }
+                categories: { type: array, items: { type: string } }
+            example:
+              title: Reading Notes
+              description: Sample
+              tags: [Reading]
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              example:
+                code: 201
+                message: created
+                data:
+                  id: nb_1
+                  title: Reading Notes
+                  description: Sample
+                  owner: john_doe
+                  isPublic: false
+                  tags: [Reading]
+                  createdAt: "2025-01-01T00:00:00Z"
+                  updatedAt: "2025-01-01T00:00:00Z"
+
+  /api/notebooks/{id}:
+    get:
+      summary: Notebook detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  id: nb_1
+                  title: Reading Notes
+                  description: Sample
+                  owner: john_doe
+                  isPublic: false
+                  filePath: /uploads/john_doe/file.pdf
+                  originalFilename: file.pdf
+                  fileSize: 1024
+                  tags: [Reading]
+                  categories: [Reading]
+                  coverImageUrl: /uploads/covers/nb_1.jpg
+                  createdAt: "2025-01-01T00:00:00Z"
+                  updatedAt: "2025-01-01T00:00:00Z"
+                  fileExists: true
+                  analyzed: true
+    put:
+      summary: Update notebook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                description: { type: string }
+                tags: { type: array, items: { type: string } }
+                categories: { type: array, items: { type: string } }
+                isPublic: { type: boolean }
+                coverImageUrl: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { id: nb_1 } }
+    delete:
+      summary: Delete notebook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: null }
+
+  /api/notebooks/{id}/upload:
+    post:
+      summary: Upload notebook file
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { id: nb_1, fileExists: true } }
+
+  /api/notebooks/{id}/clone:
+    post:
+      summary: Clone notebook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                newTitle: { type: string }
+                includeLearningContent: { type: boolean }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              example: { code: 201, message: cloned, data: { id: nb_2 } }
+
+  /api/notebooks/public/featured:
+    get:
+      summary: Featured public notebooks
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 4 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  - id: nb_pub_1
+                    title: Public Notes
+                    description: Sample
+                    coverImageUrl: /uploads/covers/nb_pub_1.jpg
+                    owner: alice
+                    difficultyLevel: 2
+                    categories: [Reading]
+                    viewCount: 120
+                    cloneCount: 10
+                    averageRating: 4.5
+                    ratingCount: 12
+                    hotScore: 180.5
+                    isPublic: true
+                    createdAt: "2025-01-01T00:00:00Z"
+
+  /api/notebooks/public:
+    get:
+      summary: Public notebooks list
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: size
+          in: query
+          schema: { type: integer, default: 12 }
+        - name: keyword
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: difficulty
+          in: query
+          schema: { type: integer }
+        - name: sort
+          in: query
+          schema: { type: string, default: latest }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  total: 1
+                  page: 1
+                  size: 12
+                  items:
+                    - id: nb_pub_1
+                      title: Public Notes
+                      description: Sample
+                      coverImageUrl: /uploads/covers/nb_pub_1.jpg
+                      owner: alice
+                      difficultyLevel: 2
+                      categories: [Reading]
+                      viewCount: 120
+                      cloneCount: 10
+                      averageRating: 4.5
+                      ratingCount: 12
+                      hotScore: 180.5
+                      isPublic: true
+                      createdAt: "2025-01-01T00:00:00Z"
+
+  /api/notebooks/public/{id}:
+    get:
+      summary: Public notebook detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  id: nb_pub_1
+                  title: Public Notes
+                  description: Sample
+                  coverImageUrl: /uploads/covers/nb_pub_1.jpg
+                  owner: alice
+                  difficultyLevel: 2
+                  categories: [Reading]
+                  tags: [News]
+                  viewCount: 120
+                  cloneCount: 10
+                  likeCount: 5
+                  favoriteCount: 3
+                  averageRating: 4.5
+                  ratingCount: 12
+                  chapterCount: 1
+                  hotScore: 180.5
+                  isPublic: true
+                  createdAt: "2025-01-01T00:00:00Z"
+                  isOwner: false
+                  isCloned: false
+                  isLiked: false
+                  isFavorited: false
+                  userRating: null
+
+  /api/notebooks/public/{id}/clone:
+    post:
+      summary: Clone public notebook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                newTitle: { type: string }
+                includeLearningContent: { type: boolean }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              example: { code: 201, message: cloned, data: { id: nb_2 } }
+
+  /api/notebooks/{id}/like:
+    post:
+      summary: Like notebook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { notebookId: nb_pub_1, likeCount: 6, isLiked: true, hotScore: 185.5 } }
+
+  /api/notebooks/{id}/favorite:
+    post:
+      summary: Favorite notebook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { notebookId: nb_pub_1, favoriteCount: 4, isFavorited: true, hotScore: 188.5 } }
+
+  /api/notebooks/{id}/rating:
+    post:
+      summary: Rate notebook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer }
+                comment: { type: string }
+            example:
+              rating: 5
+              comment: Great content
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { notebookId: nb_pub_1, averageRating: 4.6, ratingCount: 13, userRating: 5 } }
+
+  /api/notebooks/{id}/view:
+    post:
+      summary: Record view
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { viewCount: 121 } }
+
+  /api/notebooks/public/hot:
+    get:
+      summary: Hot list
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  - id: nb_pub_1
+                    title: Public Notes
+                    description: Sample
+                    coverImageUrl: /uploads/covers/nb_pub_1.jpg
+                    owner: alice
+                    difficultyLevel: 2
+                    categories: [Reading]
+                    viewCount: 121
+                    cloneCount: 10
+                    averageRating: 4.5
+                    ratingCount: 12
+                    hotScore: 188.5
+                    isPublic: true
+                    createdAt: "2025-01-01T00:00:00Z"
+
+  /api/analysis/submit:
+    post:
+      summary: Submit analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [notebookId]
+              properties:
+                notebookId: { type: string }
+            example:
+              notebookId: nb_1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { taskId: task_1, status: PROCESSING, estimatedTime: 300 } }
+
+  /api/analysis/{taskId}/progress:
+    get:
+      summary: Analysis progress
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { taskId: task_1, status: PROCESSING, progress: 45, currentStep: parsing, startedAt: "2025-01-01T00:00:00Z" } }
+
+  /api/analysis/{taskId}/result:
+    get:
+      summary: Analysis result
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  summary: Summary text
+                  keyTopics: [Topic1, Topic2]
+                  difficultyLevel: 2
+                  chapters:
+                    - id: ch_1
+                      order: 1
+                      title: Chapter 1
+                      summary: Chapter summary
+                      sentenceCount: 2
+                      quizCount: 1
+                      difficultyLevel: 2
+                      isCompleted: false
+
+  /api/notebooks/{notebookId}/chapters:
+    get:
+      summary: Chapter list
+      parameters:
+        - name: notebookId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  - id: ch_1
+                    order: 1
+                    title: Chapter 1
+                    summary: Chapter summary
+                    sentenceCount: 2
+                    quizCount: 1
+                    difficultyLevel: 2
+                    isCompleted: false
+
+  /api/chapters/{chapterId}:
+    get:
+      summary: Chapter detail
+      parameters:
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  id: ch_1
+                  title: Chapter 1
+                  summary: Chapter summary
+                  sentences:
+                    - sentenceEn: Learning English opens new doors.
+                      sentenceCn: Learn English opens new doors.
+                      difficulty: 2
+                      vocabulary: [learning, doors]
+                  quizzes:
+                    - question: Learning a new language opens ____ to new cultures.
+                      answer: doors
+
+  /api/learning/{notebookId}/start:
+    get:
+      summary: Start learning
+      parameters:
+        - name: notebookId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: mode
+          in: query
+          required: true
+          schema: { type: string }
+        - name: chapter
+          in: query
+          schema: { type: string }
+        - name: difficulty
+          in: query
+          schema: { type: integer }
+        - name: count
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: success
+                data:
+                  sessionId: session_1
+                  mode: CN2EN
+                  totalCount: 10
+                  questions:
+                    - id: s_1
+                      sentenceCn: Learn English opens new doors.
+                      sentenceEn: Learning English opens new doors.
+                      cloze: null
+
+  /api/learning/{sessionId}/check:
+    post:
+      summary: Check answer
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sentenceId, answer]
+              properties:
+                sentenceId: { type: string }
+                answer: { type: string }
+            example:
+              sentenceId: s_1
+              answer: Learning English opens new doors
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { correct: true, correctAnswer: Learning English opens new doors } }
+
+  /api/learning/{notebookId}/progress:
+    get:
+      summary: Learning progress
+      parameters:
+        - name: notebookId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { completedSentences: 20, totalSessions: 2, averageScore: 90.0, totalStudySeconds: 360, lastStudyAt: "2025-01-02T00:00:00Z" } }
+
+  /api/learning/{sessionId}/complete:
+    post:
+      summary: Complete learning
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { completedSentences: 20, totalSessions: 2, averageScore: 90.0, totalStudySeconds: 360, lastStudyAt: "2025-01-02T00:00:00Z" } }
+
+  /api/feedback:
+    post:
+      summary: Submit feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, type, content]
+              properties:
+                title: { type: string }
+                type: { type: string }
+                content: { type: string }
+                notebookId: { type: string }
+            example:
+              title: Issue
+              type: Bug
+              content: Something is wrong
+              notebookId: nb_1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { id: fb_1, title: Issue, type: Bug, content: Something is wrong, status: PENDING, notebookId: nb_1, reply: null, createdAt: "2025-01-02T00:00:00Z" } }
+    get:
+      summary: List feedback
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: [ { id: fb_1, title: Issue, type: Bug, content: Something is wrong, status: PENDING, notebookId: nb_1, reply: null, createdAt: "2025-01-02T00:00:00Z" } ] }
+
+  /api/feedback/{id}:
+    get:
+      summary: Feedback detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { id: fb_1, title: Issue, type: Bug, content: Something is wrong, status: PENDING, notebookId: nb_1, reply: null, createdAt: "2025-01-02T00:00:00Z" } }
+
+  /api/feedback/{id}/reply:
+    post:
+      summary: Reply feedback
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reply]
+              properties:
+                reply: { type: string }
+            example:
+              reply: We have fixed this
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: { id: fb_1, status: RESOLVED, reply: We have fixed this } }
+
+  /api/moderation/notebooks/{id}:
+    delete:
+      summary: Delete public notebook (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { code: 200, message: success, data: null }

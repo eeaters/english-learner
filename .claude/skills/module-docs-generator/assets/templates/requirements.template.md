@@ -1,0 +1,31 @@
+# {MODULE_NAME}需求文档
+
+## 1. 功能概述
+
+{MODULE_OVERVIEW}
+
+## 2. 数据模型
+
+### 2.1 实体属性
+
+{DATA_MODEL_TABLE}
+
+## 3. 功能需求
+
+{FUNCTION_REQUIREMENTS}
+
+## 4. {THIRD_PARTY_SERVICE_TITLE}
+
+{THIRD_PARTY_SERVICE_CONTENT}
+
+## 5. 安全要求
+
+{SECURITY_REQUIREMENTS}
+
+## 6. 异常处理
+
+### 6.1 异常分类
+
+{EXCEPTION_HANDLING}
+
+---
